@@ -20,3 +20,13 @@ document.querySelectorAll('.offer').forEach(offer=>{
   if(inquiry){const url=new URL(inquiry.href,location.origin);url.searchParams.set('klasse',name);inquiry.href=url.pathname+url.search}
  }));
 });
+
+// Start the reference film only after a visitor chooses to play it.
+document.querySelectorAll('.reference-player').forEach(player=>{
+ const video=player.querySelector('video'),button=player.querySelector('[data-reference-play]');
+ if(!video||!button)return;
+ button.hidden=false;
+ button.addEventListener('click',async()=>{try{await video.play();button.hidden=true;}catch{button.hidden=true;video.focus();}});
+ video.addEventListener('play',()=>button.hidden=true);
+ video.addEventListener('ended',()=>button.hidden=false);
+});
