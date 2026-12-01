@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SITE_BASE_URL: ${{ vars.SITE_BASE_URL || 'https://www.berliner-autopflege.com' }}
+      SITE_BASE_URL: ${{ vars.SITE_BASE_URL || 'https://www.eure-berlinerautopflege.com' }}
       DEPLOY_HOST: ${{ secrets.HETZNER_HOST || secrets.FTP_SERVER || secrets.FTP_HOST }}
       DEPLOY_USER: ${{ secrets.HETZNER_USER || secrets.FTP_USERNAME || secrets.FTP_USER }}
       DEPLOY_PASSWORD: ${{ secrets.HETZNER_PASSWORD || secrets.FTP_PASSWORD || secrets.FTP_PASS }}
@@ -30,4 +30,4 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/deploy-venv"
           "$RUNNER_TEMP/deploy-venv/bin/pip" install --quiet 'paramiko>=3.5,<5'
       - name: Website verschlüsselt auf Hetzner übertragen
-        run: '"$RUNNER_TEMP/deploy-venv/bin/python" scripts/deploy.py' 
+        run: '"$RUNNER_TEMP/deploy-venv/bin/python" scripts/deploy.py'

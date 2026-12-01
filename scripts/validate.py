@@ -11,6 +11,8 @@ class Links(HTMLParser):
             if path.is_dir(): path=path/'index.html'
             assert path.is_file(), f'Missing local link: {value}'
 for page in root.rglob('*.html'): Links().feed(page.read_text())
-assert 'november-aktion-2026.jpg' in (root/'index.html').read_text()
-assert 'november-aktion' in (root/'kontakt/index.html').read_text()
-print('14 HTML-Seiten, lokale Links und November-Aktion geprüft.')
+assert 'dezember-aktion-2026.webp' in (root/'index.html').read_text()
+assert '20 %' in (root/'monatsaktionen/index.html').read_text()
+assert 'dezember-aktion' in (root/'kontakt/index.html').read_text()
+assert all('november' not in p.read_text().lower() for p in root.rglob('*.html'))
+print('15 HTML-Seiten, lokale Links und Dezember-Aktion geprüft.')
