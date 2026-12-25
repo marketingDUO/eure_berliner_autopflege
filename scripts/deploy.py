@@ -60,6 +60,18 @@ if index_name and '.autopflege-deploy' not in names:
     is_ours=any(x in text for x in ('berliner autopflege','berliner-autopflege','berlinerautopflege','november-aktion'))
     is_placeholder=any(x in text for x in ('hetzner','domain wurde','domain has been','under construction'))
     if not (is_ours or is_placeholder): sys.exit('Zielordner gehört nicht eindeutig zur Berliner Autopflege. DEPLOY_PATH prüfen.')
+# Preserve all existing host rules; maintain only this site's legacy offer redirect block.
+from io import BytesIO
+import re
+previous=[]
+if '.htaccess' in names: ftp.retrbinary('RETR .htaccess',previous.append)
+existing=b''.join(previous).decode('utf-8')
+start='# BEGIN Autopflege legacy offers';end='# END Autopflege legacy offers'
+existing=re.sub(re.escape(start)+r'.*?'+re.escape(end)+r'\n?', '', existing, flags=re.S)
+managed=start+'\n<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteRule ^angebot/?$ /monatsaktionen/ [R=301,L]\nRewriteRule ^en/angebot/?$ /en/monatsaktionen/ [R=301,L]\n</IfModule>\n'+end+'\n'
+# Prepend so historical catch-all rules do not intercept these URLs.
+ftp.storbinary('STOR .htaccess',BytesIO((managed+existing).encode('utf-8')))
+if port == 22: ftp.sftp.chmod('.htaccess',0o644)
 base=ftp.pwd()
 files=list(Path('dist').rglob('*'))
 files=sorted((p for p in files if p.is_file()),key=lambda p:(p.name=='index.html',str(p)))

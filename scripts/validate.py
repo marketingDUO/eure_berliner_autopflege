@@ -11,8 +11,13 @@ class Links(HTMLParser):
             if path.is_dir(): path=path/'index.html'
             assert path.is_file(), f'Missing local link: {value}'
 for page in root.rglob('*.html'): Links().feed(page.read_text())
-assert 'dezember-aktion-2026.webp' in (root/'index.html').read_text()
+assert 'jahresendspurt-2026.webp' in (root/'index.html').read_text()
 assert '20 %' in (root/'monatsaktionen/index.html').read_text()
 assert 'dezember-aktion' in (root/'kontakt/index.html').read_text()
 assert all('november' not in p.read_text().lower() for p in root.rglob('*.html'))
-print('15 HTML-Seiten, lokale Links und Dezember-Aktion geprüft.')
+for route in ('angebot','en/angebot','en','en/monatsaktionen','en/kontakt'):
+    assert (root/route/'index.html').is_file(), route
+assert '31.12.2026' in (root/'monatsaktionen/index.html').read_text()
+assert 'Book up to and including 31 December 2026' in (root/'en/monatsaktionen/index.html').read_text()
+assert 'hreflang="en"' in (root/'index.html').read_text()
+print(f'{len(list(root.rglob("*.html")))} pages, bilingual navigation, legacy offer routes and year-end promotion checked.')
